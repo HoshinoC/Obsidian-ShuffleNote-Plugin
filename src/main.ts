@@ -89,7 +89,7 @@ class RoamModeSuggestModal extends SuggestModal<RoamModeOption> {
 	getSuggestions(query: string): RoamModeOption[] {
 		const options: RoamModeOption[] = [
 			{ id: 'folder', label: '按文件夹漫游' },
-			{ id: 'recent', label: '按最近添加的文件' }
+			{ id: 'recent', label: '按最后修改时间' }
 		];
 		return options;
 	}
@@ -103,7 +103,7 @@ class RoamModeSuggestModal extends SuggestModal<RoamModeOption> {
 	}
 }
 
-// 最近添加文件数量选择模态框
+// 最近修改文件数量选择模态框
 class RecentFilesCountSuggestModal extends SuggestModal<number> {
 	plugin: ShuffleNotePlugin;
 	onSelect: (count: number) => void;
@@ -119,7 +119,7 @@ class RecentFilesCountSuggestModal extends SuggestModal<number> {
 	}
 
 	renderSuggestion(count: number, el: HTMLElement): void {
-		el.setText(`最近 ${count} 篇笔记`);
+		el.setText(`最近修改的 ${count} 篇笔记`);
 	}
 
 	onChooseSuggestion(count: number, evt: MouseEvent | KeyboardEvent): void {
@@ -180,7 +180,7 @@ export default class ShuffleNotePlugin extends Plugin {
 					const visitedCount = this.sessionVisitedRecent.size;
 					const totalCount = this.settings.recentFilesCount;
 
-					new Notice(`正在漫游最近添加的文件\n已漫游: ${visitedCount}/${totalCount} 篇笔记`);
+					new Notice(`正在漫游最近修改的文件\n已漫游: ${visitedCount}/${totalCount} 篇笔记`);
 				}
 			}
 		});
@@ -279,13 +279,13 @@ export default class ShuffleNotePlugin extends Plugin {
 			return;
 		}
 
-		// 按最近添加文件漫游
+		// 按最近修改文件漫游
 		if (this.settings.roamMode === 'recent') {
 			this.openRandomRecentNote();
 		}
 	}
 
-	// 按最近添加文件漫游
+	// 按最近修改文件漫游
 	private sessionVisitedRecent: Set<string> = new Set();
 	private hasSelectedRecentCount: boolean = false;
 
@@ -315,9 +315,9 @@ export default class ShuffleNotePlugin extends Plugin {
 			return;
 		}
 
-		// 获取所有笔记，按创建时间排序
+		// 获取所有笔记，按最后修改时间排序
 		const allNotes = this.app.vault.getMarkdownFiles();
-		const sortedNotes = [...allNotes].sort((a, b) => b.stat.ctime - a.stat.ctime);
+		const sortedNotes = [...allNotes].sort((a, b) => b.stat.mtime - a.stat.mtime);
 		// 获取最近的 N 个笔记
 		const recentNotes = sortedNotes.slice(0, this.settings.recentFilesCount);
 
